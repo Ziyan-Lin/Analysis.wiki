@@ -1,5 +1,6 @@
 **WiKi**
 * [Home](https://github.com/Ziyan-Lin/Analysis/wiki)
+* [New Users Start Here](https://github.com/Ziyan-Lin/Analysis/wiki/New-Users-Start-Here)
 
 **Analysis** 
 
