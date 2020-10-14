@@ -26,3 +26,5 @@
 * [Archiving Old Runs](https://github.com/Ziyan-Lin/Analysis/wiki/Archiving-Old-Runs)
 * [Cluster Random Notes](https://github.com/Ziyan-Lin/Analysis/wiki/Cluster-Random-Notes)
 * [Copying Data Between Lab Directories](https://github.com/Ziyan-Lin/Analysis/wiki/Copying-Data-Between-Lab-Directories)
+* [Tips & Tricks](https://github.com/Ziyan-Lin/Analysis/wiki/Tips-&-Tricks)
+* [qsub manual](https://github.com/Ziyan-Lin/Analysis/wiki/qsub-manual)
