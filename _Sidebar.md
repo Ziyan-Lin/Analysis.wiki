@@ -18,6 +18,7 @@
 * [BaseSpace](https://github.com/Ziyan-Lin/Analysis/wiki/BaseSpace)
 * [Demultiplexing](https://github.com/Ziyan-Lin/Analysis/wiki/Demultiplexing)
 * [Demultiplexing Extra](https://github.com/Ziyan-Lin/Analysis/wiki/Demultiplexing-Extra)
+* [NanoString](https://github.com/Ziyan-Lin/Analysis/wiki/NanoString)
 
 **Visualization**
 * [Heatmaps](https://github.com/Ziyan-Lin/Analysis/wiki/Heatmaps)
