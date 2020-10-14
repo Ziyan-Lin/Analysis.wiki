@@ -19,6 +19,7 @@
 * [Demultiplexing Extra](https://github.com/Ziyan-Lin/Analysis/wiki/Demultiplexing-Extra)
 
 **Visualization**
+* [Heatmaps](https://github.com/Ziyan-Lin/Analysis/wiki/Heatmaps)
 
 **Tips & Tricks**
 * [Archiving Old Runs](https://github.com/Ziyan-Lin/Analysis/wiki/Archiving-Old-Runs)
