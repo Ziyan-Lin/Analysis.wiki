@@ -7,7 +7,10 @@
 * [scRNA-seq analysis](https://github.com/Ziyan-Lin/Analysis/wiki/scRNA-seq-analysis)
    > * [iCellR](https://github.com/Ziyan-Lin/Analysis/wiki/scRNA-seq-analysis-using-iCellR)
    > * [Seurat](https://github.com/Ziyan-Lin/Analysis/wiki/scRNA-seq-analysis-using-Seurat)
+* [ChIP-seq analysis](https://github.com/Ziyan-Lin/Analysis/wiki/ChIP-seq-analysis)
+   > * [Motif Analysis with HOMER](https://github.com/Ziyan-Lin/Analysis/wiki/Motif-Analysis-with-HOMER)
 * [Tumor mutational burden (TMB) and Mutational Signatures (MS)](https://github.com/Ziyan-Lin/Analysis/wiki/Tumor-mutational-burden-(TMB)-and-Mutational-Signatures-(MS))
+
 
 **Data Preprocessing** 
 * [BaseSpace](https://github.com/Ziyan-Lin/Analysis/wiki/BaseSpace)
