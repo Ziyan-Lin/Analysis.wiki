@@ -1,6 +1,6 @@
 ## WiKi
-* [Home](https://github.com/NYU-BFX/Analysis/wiki)
-* [New Users Start Here](https://github.com/NYU-BFX/Analysis/wiki/New-Users-Start-Here)
+* [Home](https://github.com/Ziyan-Lin/Analysis/wiki)
+* [New Users Start Here](https://github.com/Ziyan-Lin/Analysis/wiki/New-Users-Start-Here)
 * SLURM
 
 
@@ -8,10 +8,10 @@
 
 ### RNA-seq
 
-* [Input Data Type](https://github.com/NYU-BFX/Analysis/wiki/Input-Data-Type-(RNA-seq))
+* [Input Data Type](https://github.com/Ziyan-Lin/Analysis/wiki/Input-Data-Type-(RNA-seq))
 
 * Basic/Routine Analysis
-  * [Mapping](https://github.com/NYU-BFX/Analysis/wiki/Mapping-(RNA-seq))
+  * [Mapping](https://github.com/Ziyan-Lin/Analysis/wiki/Mapping-(RNA-seq))
   * [Gene Expression Quantification](https://github.com/NYU-BFX/Analysis/wiki/Gene-Expression-Quantification)
     > * [Nomalizaion](https://github.com/NYU-BFX/Analysis/wiki/Normalization-(RNA-seq))
     > * [Batch Correction](https://github.com/NYU-BFX/Analysis/wiki/Batch-Correction-(RNA-seq))
