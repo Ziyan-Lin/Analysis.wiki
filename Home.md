@@ -1,5 +1,6 @@
 ## Welcome to the Analysis wiki!
-![Analysis](https://github.com/Ziyan-Lin/Analysis/blob/master/Analysis.jpg?raw=true|width=50px)
+<img src="https://github.com/Ziyan-Lin/Analysis/blob/master/Analysis.jpg?raw=true" width="50" height="50">
+![Analysis](https://github.com/Ziyan-Lin/Analysis/blob/master/Analysis.jpg?raw=true)
 * [Home](https://github.com/NYU-BFX/Analysis/wiki)
 * [New Users Start Here](https://github.com/NYU-BFX/Analysis/wiki/New-Users-Start-Here)
 * SLURM
