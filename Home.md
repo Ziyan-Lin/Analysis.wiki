@@ -1,7 +1,7 @@
 ## Welcome to the Analysis wiki!
 <img src="https://github.com/Ziyan-Lin/Analysis/blob/master/Analysis.jpg?raw=true" width="300" height="300">
 
-* [Home](https://github.com/NYU-BFX/Analysis/wiki)
+* [Home](https://github.com/Ziyan-Lin/Analysis/wiki)
 
 ## Analysis
 
