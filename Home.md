@@ -1,14 +1,19 @@
 ## Welcome to the Analysis wiki!
-<img src="https://github.com/Ziyan-Lin/Analysis/blob/master/Analysis.jpg?raw=true" width="100" height="100">
+<img src="https://github.com/Ziyan-Lin/Analysis/blob/master/Analysis.jpg?raw=true" width="300" height="300">
 
 * [Home](https://github.com/NYU-BFX/Analysis/wiki)
-* [New Users Start Here](https://github.com/NYU-BFX/Analysis/wiki/New-Users-Start-Here)
-* SLURM
-
 
 ## Analysis
 
-### RNA-seq
+### [RNA-seq](https://github.com/NYU-BFX/Analysis/wiki/Input-Data-Type-(RNA-seq))
+
+
+
+
+
+
+
+
 
 * [Input Data Type](https://github.com/NYU-BFX/Analysis/wiki/Input-Data-Type-(RNA-seq))
 
