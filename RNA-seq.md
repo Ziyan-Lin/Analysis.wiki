@@ -1,6 +1,7 @@
 ## RNA-seq
 * [Input Data Type ](#Input-Data-Type)
-* [Basic/Routine Analysis ](Basic/Routine-Analysis)
+* [Basic/Routine Analysis ](#Basic/Routine-Analysis)
+  > [Preprocessing (QC/ Trimming) ](#Preprocessing-(QC/-Trimming))
 * [Advanced Analysis ](#Advanced-Analysis)
 
 
