@@ -1,4 +1,4 @@
-* [Home](https://github.com/Ziyan-Lin/Analysis/wiki)
+### [Home](https://github.com/Ziyan-Lin/Analysis/wiki)
 
 ## Analysis
 
