@@ -7,7 +7,7 @@
   > [Differential Expressed Analysis ](#Differential-Expressed-Analysis)<br/>
   > [Gene Set Enrichment Analysis ](#Gene-Set-Enrichment-Analysis)<br/>
   > [Pathway Analysis ](#Pathway-Analysis)<br/>
-  > [**Example** ](#Example)
+  > [**Example** ](#Example)<br/>
 * [Advanced Analysis ](#Advanced-Analysis)
   > [Alternative Splicing Analysis ](#Alternative-Splicing-Analysis)<br/>
   > [Variant Calling ](#Variant-Calling)<br/>
@@ -40,12 +40,113 @@ There are different kinds of data types that can be applied to the pipeline of b
 - Using _IPA_ (Ingenuity Pathway Analysis) to do pathway analysis.
 
 ### _Example_
-We are using a published dataset of RNA-seq data([GSE176203](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE176203)) as an example here. In this example, _sns/rna-star_ pipeline will be used to do QC, trimming, mapping and generating the raw count matrix. Then, _DESeq2_ will be used for the differential expressed analysis ,and _EnrichR_ will be used for pathway analysis.
+We are using a published RNA-seq dataset([GSE176203](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE176203)) as an example here. In this example, _sns/rna-star_ pipeline will be used to do QC, trimming, mapping and generating the raw count matrix. Then, _DESeq2_ will be used for the differential expressed analysis ,and _EnrichR_ will be used for pathway analysis.
+
+- Download the raw data (we use two condition for this tutorial (Naive and aOX40)).
+> Accession list: [SraAccList.txt](https://github.com/Ziyan-Lin/Analysis/blob/master/RNA-seq/rawdata/SraAccList.txt)
+```
+# we use sra toolkit to download the raw fastq files
+module load sratoolkit 
+cat SraAccList.txt | while read id; do prefetch $id; done
+ls SRR*/* | while read id; do fastq-dump --split-files --origfmt --gzip $id; done
+```
+- Run _sns/rna-star_ pipeline
+```
+module load git 
+git clone --depth 1 https://github.com/igordot/sns
+sns/generate-settings mm10 #specify reference genome 
+sns/gather-fastqs PATH-to-FastqFiles #specify the location of fastq files 
+sns/run rns-star
+```
+Now, we have BAM files, Bigwig files and the raw count for each sample. The raw count files are stored under folder `quant-featureCounts`. 
+- Perform differential expressed analysis with _DESeq2_.
+> raw counts: [rawcounts](https://github.com/Ziyan-Lin/Analysis/tree/master/RNA-seq/rawdata/rawcounts)<br/>
+> sample sheet: [sampleTable.csv](https://github.com/Ziyan-Lin/Analysis/blob/master/RNA-seq/rawdata/sampleTable.csv)<br/>
+```
+#the input files for DESeq2 would be the raw count files and sample sheet. 
+#/rawcounts
+#11.counts.rev.txt  14.counts.rev.txt  2.counts.rev.txt  5.counts.rev.txt
+#12.counts.rev.txt  15.counts.rev.txt  3.counts.rev.txt
+#13.counts.rev.txt  1.counts.rev.txt   4.counts.rev.txt 
+
+#sampleTable.csv
+# SampleName,fileName,group 
+# Naive-1,1.counts.rev.txt,Naive
+# Naive-2,2.counts.rev.txt,Naive
+# Naive-3,3.counts.rev.txt,Naive
+# Naive-4,4.counts.rev.txt,Naive
+# Naive-5,5.counts.rev.txt,Naive
+# aOX40-1,11.counts.rev.txt,aOX40
+# aOX40-2,12.counts.rev.txt,aOX40
+# aOX40-3,13.counts.rev.txt,aOX40
+# aOX40-4,14.counts.rev.txt,aOX40
+# aOX40-5,15.counts.rev.txt,aOX40
+```
+```
+=================================
+#load library
+=================================
+library(DESeq2)
+library(ggplot2)
+library(ggrepel)
+library(dplyr)
+=================================
+#input data
+=================================
+sampleTable <- read.csv("sampleTable.csv",header=T)
+sampleTable$condition <- factor(sampleTable$group, levels = c("Naive","aOX40")) #set control group 
+
+dds <- DESeqDataSetFromHTSeqCount(sampleTable=sampleTable,directory="./rawcounts/",design= ~condition)
+dds <- DESeq(dds)
+
+=================================
+#PCA plot
+=================================
+vsd = varianceStabilizingTransformation(dds, blind = TRUE) #calculate VST
+pcaData <- plotPCA(vsd, intgroup=c("condition"), returnData=TRUE)
+percentVar <- round(100 * attr(pcaData, "percentVar"))
+
+png("PCA.png",height=3,width=4,unit="in",res=680)
+ggplot(pcaData, aes(PC1, PC2, color=condition)) +
+  geom_point(size=3) +
+  geom_text(aes(label=name),vjust=0,nudge_y = 1,size=2.5)+
+  xlab(paste0("PC1: ",percentVar[1],"% variance")) +
+  ylab(paste0("PC2: ",percentVar[2],"% variance")) +
+  theme_classic()
+dev.off()
+```
+<img src="https://github.com/Ziyan-Lin/Analysis/blob/master/RNA-seq/PCA.png" width="400" height="300">
+
+```
+=================================
+#Normalization
+=================================
+norm_counts_table = counts(dds, normalized = TRUE) %>% round(2) %>% as_tibble(rownames = "gene")
+
+=================================
+#Get DEGs
+=================================
+resultsNames(dds)
+group_name <- "aOX40_vs_Naive"
+
+res_unshrunk <- results(dds, name=paste0("condition_",group_name),cooksCutoff = F)
+res <- lfcShrink(dds,res_unshrunk,coef=paste0("condition_",group_name),type = "ashr") ##get shirnk log fold change
+res = res[order(res$padj, res$pvalue, -res$baseMean), ]# sort results 
+
+#format the results 
+res_tbl = as_tibble(res, rownames = "gene") %>% dplyr::arrange(padj, pvalue, -baseMean)
+res_unshrunk_tbl = as_tibble(res_unshrunk, rownames = "gene")
+res_unshrunk_tbl = dplyr::select(res_unshrunk_tbl, gene, log2FCunshrunk = log2FoldChange)
+res_tbl = left_join(res_tbl, res_unshrunk_tbl, by = "gene")
+
+res_sum <- full_join(norm_counts_table,res_tbl,by="gene") #add norm counts to the results 
 
 
-For full tutorials, please check:
-- sns/rna-star: https://igordot.github.io/sns/routes/rna-star
-- DESeq2: http://bioconductor.org/packages/devel/bioc/vignettes/DESeq2/inst/doc/DESeq2.html
+```
+
+<sub>For full tutorials, please check:
+- <sub>sns/rna-star: https://igordot.github.io/sns/routes/rna-star<br/>
+- <sub>DESeq2: http://bioconductor.org/packages/devel/bioc/vignettes/DESeq2/inst/doc/DESeq2.html<sub>
 
 <br/><br/>
 ### Advanced Analysis
@@ -74,7 +175,7 @@ Aftering aligning with STAR,
 -	HTSeq (htseq-count): https://htseq.readthedocs.io/en/master/htseqcount.html
 -	DESeq2: http://bioconductor.org/packages/devel/bioc/vignettes/DESeq2/inst/doc/DESeq2.html 
 -	edgeR: https://www.ncbi.nlm.nih.gov/pmc/articles/PMC2796818/ 
--       GSEA: https://www.gsea-msigdb.org/gsea/index.jsp
+-	GSEA: https://www.gsea-msigdb.org/gsea/index.jsp
 -	EnrichR: https://maayanlab.cloud/Enrichr/ 
 -	DAVID: https://david.ncifcrf.gov/ 
 -	IPA: https://digitalinsights.qiagen.com/products-overview/discovery-insights-portfolio/analysis-and-visualization/qiagen-ipa/ 
