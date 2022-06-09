@@ -6,6 +6,7 @@
 ## Analysis
 
 ### [RNA-seq](https://github.com/Ziyan-Lin/Analysis/wiki/RNA-seq)
+### [DNA-seq](https://github.com/Ziyan-Lin/Analysis/wiki/DNA-seq)
 
 
 
