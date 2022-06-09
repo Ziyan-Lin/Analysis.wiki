@@ -90,6 +90,8 @@ library(DESeq2)
 library(ggplot2)
 library(ggrepel)
 library(dplyr)
+library(openxlsx)
+library(pheatmap)
 =================================
 #input data
 =================================
@@ -141,8 +143,86 @@ res_tbl = left_join(res_tbl, res_unshrunk_tbl, by = "gene")
 
 res_sum <- full_join(norm_counts_table,res_tbl,by="gene") #add norm counts to the results 
 
+res_tbl =
+res_sum %>%
+dplyr::mutate(
+baseMean       = round(baseMean, 1),
+log2FC         = round(log2FoldChange, 2),
+log2FCunshrunk = round(log2FCunshrunk, 2),
+pvalue         = if_else(pvalue < 0.00001, pvalue, round(pvalue, 5)),
+padj           = if_else(padj < 0.00001, padj, round(padj, 5))
+) %>%
+dplyr::select(gene,"Naive-1","Naive-2","Naive-3","Naive-4","Naive-5","aOX40-1","aOX40-2","aOX40-3","aOX40-4","aOX40-5",baseMean, log2FC, log2FCunshrunk, pvalue, padj)
+
+#output files 
+write.csv(res_tbl,paste0(group_name,".csv"))
+write.xlsx(res_tbl,paste0(group_name,".xlsx"))
+write.xlsx(subset(res_tbl,padj<0.05),paste0(group_name,"-q005.xlsx"))
+
+=================================
+#Volcano plot
+=================================
+res_tbl.plot <- res_tbl %>%
+mutate(color = ifelse(res_tbl$log2FC > 0 & res_tbl$padj < 0.05,
+                         yes = "Treated",
+                        no = ifelse(res_tbl$log2FC < 0 & res_tbl$padj <0.05,
+                                     yes = "Untreated",
+                                     no = "none")))
+dot.col = c("tomato","dodgerblue4","#636363")
+
+my.VPlot <- ggplot(res_tbl.plot , aes(x = log2FC, y = -log10(padj), text = gene)) +
+geom_point(aes(color = factor(color)),size = 1.75, alpha = 0.8, na.rm = TRUE) +# add gene points
+geom_text_repel(
+  data = head(res_tbl[order(res_tbl$padj),], 10),
+  aes(label = gene),
+  color = "black",
+  size = 4,
+  point.padding = 0.1
+) +
+theme_bw(base_size = 16) + # clean up theme
+theme(legend.position = "none") + # remove legend
+ggtitle(label = "Volcano Plot") +  # add title
+xlab("log2 (Fold Change)") + # x-axis label
+ylab("-log10 (adjusted p-value)") + # y-axis label
+geom_vline(xintercept = 0, colour = "black") + # add line at 0
+geom_hline(yintercept = 0, colour = "black") + # p(0.05) = 1.3
+theme(axis.text.x=element_text(size=12,color="black"),
+axis.text.y=element_text(size=8,color="black")) +
+scale_color_manual(values = c("Treated" = dot.col[1],
+                              "Untreated" = dot.col[2],
+                              "none" = dot.col[3]))
+
+png("VolcanoPlot.png",width = 5,height = 5,units = "in",res = 680)
+print(my.VPlot)
+dev.off()
+```
+<img src="https://github.com/Ziyan-Lin/Analysis/blob/master/RNA-seq/VolcanoPlot.png" width="400" height="400">
 
 ```
+=================================
+#Heatmap (top50 genes)
+=================================
+vsd = assay(varianceStabilizingTransformation(dds, blind = TRUE))
+mat = vsd
+samples_all = colnames(dds)
+
+#get top 50 genes 
+n_top = 50
+tbl <- res_tbl
+tbl_sub <- tbl[order(tbl$padj),] %>% head(n_top)
+row_subset <- tbl_sub$gene
+row_subset <- unique(row_subset)
+row_subset = intersect(row_subset, rownames(mat))
+col_subset  = samples_all
+
+mat2 = mat[row_subset, col_subset]
+cell_colors = colorRampPalette(c("#043177", "#244B88", "#FAFAFA", "#C62E2E", "#BF0F0F"))(50)
+
+pheatmap(as.matrix(mat2) , color = cell_colors, border_color = NA, scale = "row", cluster_rows =T, cluster_cols = F, main = "Heatmap", fontsize_row = 6, fontsize_col = 12, show_rownames = T,filename = paste0("Heatmap-top",n_top,".png"), width =4,height = 6)
+```
+
+<img src="https://github.com/Ziyan-Lin/Analysis/blob/master/RNA-seq/Heatmap-top50.png" width="250" height="400">
+
 
 <sub>For full tutorials, please check:
 - <sub>sns/rna-star: https://igordot.github.io/sns/routes/rna-star<br/>
