@@ -5,7 +5,9 @@
   > [Mapping ](#Mapping)<br/>
   > [Gene Expression Quantification ](#Gene-Expression-Quantification)<br/>
   > [Differential Expressed Analysis ](#Differential-Expressed-Analysis)<br/>
+  > [Gene Set Enrichment Analysis ](#Gene-Set-Enrichment-Analysis)<br/>
   > [Pathway Analysis ](#Pathway-Analysis)<br/>
+  > [**Example** ](#Example)
 * [Advanced Analysis ](#Advanced-Analysis)
   > [Alternative Splicing Analysis ](#Alternative-Splicing-Analysis)<br/>
   > [Variant Calling ](#Variant-Calling)<br/>
@@ -27,22 +29,24 @@ There are different kinds of data types that can be applied to the pipeline of b
 #### Gene Expression Quantification
 - Generate genes-samples count matrix [_featureCounts_, _HTSeq (htseq-count)_]. 
 
-Example: usage of sns/rna-star (https://igordot.github.io/sns/routes/rna-star) 
-Using sns/rna-star pipeline can help with getting quality-controlled fastq files, BAM files, Bigwig files and raw count matrix.
-(CODING EXAMPLE)
-
 #### Differential Expressed Analysis
 - Applied differential expressed analysis [_DESeq2_, _edgeR_].
 
-Example: usage of DESeq2 
-(CODING EXAMPLE)
+#### Gene Set Enrichment Analysis 
+- Using _GSEA_ to do gene set enrichment analysis.
 
 #### Pathway Analysis
 - Using web based tools to do pathway analysis [_EnrichR_, _DAVID_].
-- Using IPA (Ingenuity Pathway Analysis) to do pathway analysis.
+- Using _IPA_ (Ingenuity Pathway Analysis) to do pathway analysis.
 
-Example: usage of EnrichR
-(EXAMPLE)
+### _Example_
+We are using a published dataset of RNA-seq data([GSE176203](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE176203)) as an example here. In this example, _sns/rna-star_ pipeline will be used to do QC, trimming, mapping and generating the raw count matrix. Then, _DESeq2_ will be used for the differential expressed analysis ,and _EnrichR_ will be used for pathway analysis.
+
+
+For full tutorials, please check:
+- sns/rna-star: https://igordot.github.io/sns/routes/rna-star
+- DESeq2: http://bioconductor.org/packages/devel/bioc/vignettes/DESeq2/inst/doc/DESeq2.html
+
 <br/><br/>
 ### Advanced Analysis
 #### Alternative Splicing Analysis
@@ -57,8 +61,6 @@ Aftering aligning with STAR,
 - Realign and recalibrate [_GATK_].
 - Call point mutations and small insertions/deletions [_GATK HaplotypeCaller_ and _LoFreq_].
 
-Example: sns/rna-snv (https://igordot.github.io/sns/routes/rna-snv.html) 
-
 #### Impute Gene Expression Profiles
 -	Estimate the abundances of member cell types [CIBERSORTx]
 
@@ -72,6 +74,7 @@ Example: sns/rna-snv (https://igordot.github.io/sns/routes/rna-snv.html)
 -	HTSeq (htseq-count): https://htseq.readthedocs.io/en/master/htseqcount.html
 -	DESeq2: http://bioconductor.org/packages/devel/bioc/vignettes/DESeq2/inst/doc/DESeq2.html 
 -	edgeR: https://www.ncbi.nlm.nih.gov/pmc/articles/PMC2796818/ 
+-       GSEA: https://www.gsea-msigdb.org/gsea/index.jsp
 -	EnrichR: https://maayanlab.cloud/Enrichr/ 
 -	DAVID: https://david.ncifcrf.gov/ 
 -	IPA: https://digitalinsights.qiagen.com/products-overview/discovery-insights-portfolio/analysis-and-visualization/qiagen-ipa/ 
