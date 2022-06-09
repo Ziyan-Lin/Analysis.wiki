@@ -220,9 +220,9 @@ cell_colors = colorRampPalette(c("#043177", "#244B88", "#FAFAFA", "#C62E2E", "#B
 
 pheatmap(as.matrix(mat2) , color = cell_colors, border_color = NA, scale = "row", cluster_rows =T, cluster_cols = F, main = "Heatmap", fontsize_row = 6, fontsize_col = 12, show_rownames = T,filename = paste0("Heatmap-top",n_top,".png"), width =4,height = 6)
 ```
-
 <img src="https://github.com/Ziyan-Lin/Analysis/blob/master/RNA-seq/Heatmap-top50.png" width="250" height="400">
 
+- So, now we already got the DEGs. It will be very straightforward to do the pathway analysis. We can just copy paste our interested gene list (eg. significant genes with adjusted p value < 0.1) to EnrichR and get the results.   
 
 <sub>For full tutorials, please check:
 - <sub>sns/rna-star: https://igordot.github.io/sns/routes/rna-star<br/>
@@ -244,7 +244,6 @@ Aftering aligning with STAR,
 
 #### Impute Gene Expression Profiles
 -	Estimate the abundances of member cell types [CIBERSORTx]
-
 
 ***
 ## Ref
