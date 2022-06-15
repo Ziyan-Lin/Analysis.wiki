@@ -7,13 +7,14 @@
   > [Base Quality Realignment and Recalibration ](#Base-Quality-Realignment-and-Recalibration)<br/>
   > [Gene Set Enrichment Analysis ](#Gene-Set-Enrichment-Analysis)<br/>
   > [Variant Calling ](#Variant-Calling)<br/>
+  > [VCF Annotation ](#VCF-Annotation)<br/>
   > [**Example** ](#Example)<br/>
 * [Advanced Analysis ](#Advanced-Analysis)
   > [Tumor Mutation Burden and Mutational Signatures ](#Tumor-Mutation-Burden-and-Mutational-Signatures)<br/>
   
 ***
 ### Input data type
-The main data types of DNA sequencing are WES (Whole Exome Sequencing) and WGS (Whole Genome Sequencing).
+The main data types of DNA sequencing are WES (Whole Exome Sequencing) and WGS (Whole Genome Sequencing). WES pipeline can be also applied to Panel/ Targeting sequencing
 <br/><br/>
 ### Routine Analysis
 #### Preprocessing
@@ -31,6 +32,8 @@ The main data types of DNA sequencing are WES (Whole Exome Sequencing) and WGS (
 - Somatic variant detection 
   - Call point mutations and small insertions/deletions [_Mutect2_, _Strelka_].
   - Call copy number alterations [_Control-FREEC_].
+#### VCF Annotation 
+- Annotating VCF with different database [_ANNOVAR_]
 
 #### _Example_
 _sns/wes_, _sns/wes-pairs-snv_, _sns/wes-pairs-cnv_ pipelines can help us to detect variance of WES/WGS data. 
@@ -54,6 +57,7 @@ _sns/wes_, _sns/wes-pairs-snv_, _sns/wes-pairs-cnv_ pipelines can help us to det
 -	Mutect2: https://gatk.broadinstitute.org/hc/en-us/articles/360037593851-Mutect2 
 -	Strelka: https://github.com/Illumina/strelka 
 -	Control-FREEC: http://boevalab.inf.ethz.ch/FREEC/ 
+-	ANNOVAR: https://annovar.openbioinformatics.org/en/latest/
 
 
 
