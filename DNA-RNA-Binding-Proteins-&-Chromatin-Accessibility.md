@@ -229,40 +229,13 @@ pheatmap(as.matrix(mat2) , color = cell_colors, border_color = NA, scale = "row"
 
 <br/><br/>
 ### Advanced Analysis
-#### Alternative Splicing Analysis
-- Isoform based [_Cufflinks_, _StringTie_]
-- Isoform based but pseudo mapped [_Kallisto_]
-- Exon usage based [_DEXseq_]
-- Event based [_rMATS_]
-
-#### Variant Calling
-Aftering aligning with STAR, 
-- Remove duplicate reads [_Sambamba_].
-- Realign and recalibrate [_GATK_].
-- Call point mutations and small insertions/deletions [_GATK HaplotypeCaller_ and _LoFreq_].
-
-#### Impute Gene Expression Profiles
--	Estimate the abundances of member cell types [CIBERSORTx]
 
 ***
 ## Ref
 -	FastQC: https://www.bioinformatics.babraham.ac.uk/projects/fastqc/
--	Trimmomatic: https://www.ncbi.nlm.nih.gov/pmc/articles/PMC4103590/
--	STAR: https://www.ncbi.nlm.nih.gov/pmc/articles/PMC3530905/
--	featureCounts: https://academic.oup.com/bioinformatics/article/30/7/923/232889/ 
--	HTSeq (htseq-count): https://htseq.readthedocs.io/en/master/htseqcount.html
--	DESeq2: http://bioconductor.org/packages/devel/bioc/vignettes/DESeq2/inst/doc/DESeq2.html 
--	edgeR: https://www.ncbi.nlm.nih.gov/pmc/articles/PMC2796818/ 
--	GSEA: https://www.gsea-msigdb.org/gsea/index.jsp
--	EnrichR: https://maayanlab.cloud/Enrichr/ 
--	DAVID: https://david.ncifcrf.gov/ 
--	IPA: https://digitalinsights.qiagen.com/products-overview/discovery-insights-portfolio/analysis-and-visualization/qiagen-ipa/ 
--	Cufflinks: http://cole-trapnell-lab.github.io/cufflinks/cuffdiff/ 
--	StringTie: https://github.com/skovaka/stringtie2 
--	Kallisto: https://altanalyze.readthedocs.io/en/latest/Kallisto-Splice/ 
--	DEXseq: https://bioconductor.org/packages/devel/bioc/vignettes/DEXSeq/inst/doc/DEXSeq.html 
--	rMATS: http://rnaseq-mats.sourceforge.net/ 
+-	Bowtie2: http://bowtie-bio.sourceforge.net/bowtie2/index.shtml 
 -	Sambamba: https://lomereiter.github.io/sambamba/ 
--	GATK: https://gatk.broadinstitute.org/hc/en-us 
--	LoFreq: https://csb5.github.io/lofreq/ 
--	CIBERSORTx: https://cibersortx.stanford.edu/ 
+-	MACS2: https://hbctraining.github.io/Intro-to-ChIPseq/lessons/05_peak_calling_macs.html 
+-	HMMRATAC: https://github.com/LiuLabUB/HMMRATAC
+-	ChIPseeker: http://bioconductor.org/packages/release/bioc/vignettes/ChIPseeker/inst/doc/ChIPseeker.html#:~:text=ChIPseeker%20is%20an%20R%20package,and%20annotation%20are%20also%20supported. 
+-	DiffBind: https://hbctraining.github.io/Intro-to-ChIPseq/lessons/08_diffbind_differential_peaks.html 
