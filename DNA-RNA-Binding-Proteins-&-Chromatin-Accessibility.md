@@ -50,58 +50,136 @@ sns/generate-settings mm10 #specify reference genome
 sns/gather-fastqs PATH-to-FastqFiles #specify the location of fastq files 
 sns/run atac
 ```
-Now, we have deduplicated BAM files, Bigwig files and the peaks (bed files) for each sample. We will use the peaks called by MACS2 in the example. They are stored under folder `MACS2`. 
+Now, we have deduplicated BAM files, Bigwig files and the peaks (bed files) for each sample. We will use the peaks called by MACS2 in the example. They are stored under folder `peaks-MACS-atac-q-0.05`. 
 
 - Annotate peaks with _ChIPseeker_.
-> Peaks from MACS2(bed files): [peaks-bed]()<br/>
+> Peaks from MACS2(bed files): [peaks-bed](https://github.com/Ziyan-Lin/Analysis/tree/master/ATAC-seq/data/peaks-bed)<br/>
 ```
 #the input files for ChIPseeker would be the peak files(bed files) and sample sheet. 
-#/rawcounts
+#/peaks-bed
+#KO1.peaks.bed  KO2.peaks.bed  WT1.peaks.bed  WT2.peaks.bed  WT3.peaks.bed
+=================================
+#load library
+=================================
+library(ChIPseeker)
+library(openxlsx)
+library(org.Mm.eg.db) #annotate to mm10 
+
+#load mm10 database
+require(TxDb.Mmusculus.UCSC.mm10.knownGene)
+txdb <- TxDb.Mmusculus.UCSC.mm10.knownGene
+=================================
+#input data
+=================================
+#my files
+my.files <- list(KO1="../peaks-bed/KO1.peaks.bed",KO2="../peaks-bed/KO2.peaks.bed",WT1="../peaks-bed/WT1.peaks.bed",WT2="../peaks-bed/WT2.peaks.bed",WT3="../peaks-bed/WT3.peaks.bed")
+
+=================================
+#Overall peak annotation stats
+=================================
+#Annotation List
+my.peaksAnnoList <- lapply(my.files,annotatePeak,tssRegion=c(-3000, 3000),TxDb=txdb,annoDb = "org.Mm.eg.db")
+
+#print AnnoList stats
+sink("peaksAnnoList.txt")
+print(my.peaksAnnoList)
+sink()
 ```
+> Peak annotation stats: [peaksAnnoList.txt](https://github.com/Ziyan-Lin/Analysis/blob/master/ATAC-seq/peaksAnnoList.txt)<br/>
+
+```
+=================================
+#Peak annotation info for each sample
+=================================
+#save peak Annotation for each sample in excel sheet 
+head(as.GRanges(my.peaksAnnoList[[1]]))
+my.sample <- names(my.peaksAnnoList)
+for(i in 1:length(my.peaksAnnoList)){
+    filename <- paste0(my.sample[i],".xlsx")
+    write.xlsx(as.GRanges(my.peaksAnnoList[[i]]),file = filename)
+}
+```
+> Peak annotation info for each sample: [AnnoPeaks](https://github.com/Ziyan-Lin/Analysis/tree/master/ATAC-seq/AnnoPeaks)<br/>
+
+```
+=================================
+#Annotation Barplots
+=================================
+#AnnoBarPlot
+png("AnnoBar.png",res=680,width = 6,height = 5,units = "in")
+plotAnnoBar(my.peaksAnnoList)
+dev.off()
+```
+<img src="https://github.com/Ziyan-Lin/Analysis/blob/master/ATAC-seq/AnnoBar.png" width="400" height="300">
+
+```
+=================================
+#Profile Lines
+=================================
+#profileLines (TSS regions)
+promoter <- getPromoters(TxDb = txdb,upstream = 3000,downstream = 3000)
+my.tagMatrixList <- lapply(my.files, getTagMatrix,windows=promoter)
+
+png("ProfileLine_All.png",res=680,width = 5,height = 3.5,units = "in")
+plotAvgProf(my.tagMatrixList,xlim=c(-3000,3000))
+dev.off()
+
+png("ProfileLine.png",res=680,width = 6,height = 6,units = "in")
+plotAvgProf(my.tagMatrixList,xlim=c(-3000,3000),facet = "row")
+dev.off()
+```
+<img src="https://github.com/Ziyan-Lin/Analysis/blob/master/ATAC-seq/ProfileLine_All.png" width="400" height="300">  <img src="https://github.com/Ziyan-Lin/Analysis/blob/master/ATAC-seq/ProfileLine.png" width="400" height="300">
+
+```
+=================================
+#Heatmap
+=================================
+#Heatmaps (TSS regions)
+png("Heatmap.png",res=680,width = 15,height = 5,units = "in")
+tagHeatmap(my.tagMatrixList,xlim = c(-3000,3000),color = NULL)
+dev.off()
+```
+<img src="https://github.com/Ziyan-Lin/Analysis/blob/master/ATAC-seq/Heatmap.png" width="1000" height="300">
+
 
 - Perform differential expressed peaks with _DiffBind_.
-> Peaks from MACS2(bed files): [peaks-bed]()<br/>
-> Deduplicated BAM files: [BAM-DD]()<br/>
-> sample sheet: [sampleTable.csv]()<br/>
+> Peaks from MACS2(bed files): [peaks-bed](https://github.com/Ziyan-Lin/Analysis/tree/master/ATAC-seq/data/peaks-bed)<br/>
+> Deduplicated BAM files: [BAM-DD](https://genome.med.nyu.edu/results/external/NYU/temp/ABL-wiki/ATAC-seq/BAM-DD/)<br/>
+> sample sheet: [samplesheet.csv](https://github.com/Ziyan-Lin/Analysis/blob/master/ATAC-seq/samplesheet.csv)<br/>
 
 ```
 #the input files for DiffBind would be the deduplicated BAM files, peak files(bed files) and sample sheet. 
-#/rawcounts
-#11.counts.rev.txt  14.counts.rev.txt  2.counts.rev.txt  5.counts.rev.txt
-#12.counts.rev.txt  15.counts.rev.txt  3.counts.rev.txt
-#13.counts.rev.txt  1.counts.rev.txt   4.counts.rev.txt 
+#/peaks-bed
+#KO1.peaks.bed  KO2.peaks.bed  WT1.peaks.bed  WT2.peaks.bed  WT3.peaks.bed
 
-#sampleTable.csv
-# SampleName,fileName,group 
-# Naive-1,1.counts.rev.txt,Naive
-# Naive-2,2.counts.rev.txt,Naive
-# Naive-3,3.counts.rev.txt,Naive
-# Naive-4,4.counts.rev.txt,Naive
-# Naive-5,5.counts.rev.txt,Naive
-# aOX40-1,11.counts.rev.txt,aOX40
-# aOX40-2,12.counts.rev.txt,aOX40
-# aOX40-3,13.counts.rev.txt,aOX40
-# aOX40-4,14.counts.rev.txt,aOX40
-# aOX40-5,15.counts.rev.txt,aOX40
+#/BAM-DD
+#KO1.dd.bam      KO2.dd.bam      WT1.dd.bam      WT2.dd.bam      WT3.dd.bam
+#KO1.dd.bam.bai  KO2.dd.bam.bai  WT1.dd.bam.bai  WT2.dd.bam.bai  WT3.dd.bam.bai
+
+#samplesheet.csv 
+# SampleID,Condition,bamReads,Peaks,PeakCaller
+# KO1,KO,../BAM-DD/KO1.dd.bam,../peaks-bed/KO1.peaks.bed,bed
+# KO2,KO,../BAM-DD/KO2.dd.bam,../peaks-bed/KO2.peaks.bed,bed
+# WT1,WT,../BAM-DD/WT1.dd.bam,../peaks-bed/WT1.peaks.bed,bed
+# WT2,WT,../BAM-DD/WT2.dd.bam,../peaks-bed/WT2.peaks.bed,bed
+# WT3,WT,../BAM-DD/WT3.dd.bam,../peaks-bed/WT3.peaks.bed,bed
 ```
 ```
 =================================
 #load library
 =================================
-library(DESeq2)
+library(DiffBind)
+library(openxlsx)
 library(ggplot2)
 library(ggrepel)
+library(ChIPseeker)
+library(org.Rn.eg.db)
 library(dplyr)
-library(openxlsx)
-library(pheatmap)
 =================================
 #input data
 =================================
-sampleTable <- read.csv("sampleTable.csv",header=T)
-sampleTable$condition <- factor(sampleTable$group, levels = c("Naive","aOX40")) #set control group 
+dbObj <- dba(sampleSheet = "samplesheet.csv") #creat DiffBind object 
 
-dds <- DESeqDataSetFromHTSeqCount(sampleTable=sampleTable,directory="./rawcounts/",design= ~condition)
-dds <- DESeq(dds)
 
 =================================
 #PCA plot
