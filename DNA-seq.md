@@ -14,7 +14,7 @@
   
 ***
 ### Input data type
-The main data types of DNA sequencing are WES (Whole Exome Sequencing) and WGS (Whole Genome Sequencing). WES pipeline can be also applied to Panel/ Targeting sequencing
+The main data types of DNA sequencing are WES (Whole Exome Sequencing) and WGS (Whole Genome Sequencing). WES pipeline is also available for Panel/ Targeting sequencing data.
 <br/><br/>
 ### Routine Analysis
 #### Preprocessing
