@@ -3,37 +3,36 @@
 * [Routine Analysis ](#Routine-Analysis)
   > [Preprocessing ](#Preprocessing)<br/>
   > [Mapping ](#Mapping)<br/>
-  > [Gene Expression Quantification ](#Gene-Expression-Quantification)<br/>
-  > [Differential Expressed Analysis ](#Differential-Expressed-Analysis)<br/>
-  > [Gene Set Enrichment Analysis ](#Gene-Set-Enrichment-Analysis)<br/>
+  > [Duplicate Reads Removal ](#Duplicate-Reads-Removal )<br/>
+  > [Peak Calling ](#Peak-Calling)<br/>
+  > [Peak Annotation ](#Peak-Annotation)<br/>
+  > [Differential Peak Analysis ](#Differential-Peak-Analysis)<br/>
   > [Pathway Analysis ](#Pathway-Analysis)<br/>
   > [**Example** ](#Example)<br/>
 * [Advanced Analysis ](#Advanced-Analysis)
-  > [Alternative Splicing Analysis ](#Alternative-Splicing-Analysis)<br/>
-  > [Variant Calling ](#Variant-Calling)<br/>
-  > [Impute Gene Expression Profiles ](#Impute-Gene-Expression-Profiles)<br/>
-
 
 ***
 ### Input Data Type 
-There are different kinds of data types that can be applied to the pipeline of bulk RNA-seq data, eg. Ribo-seq, TT-seq, GRO-seq, etc.
+ATAC-seq data are used to explore the chromatin accessibility, and ChIP-seq are used to analyze protein interactions with DNA. There are some other data types can be applied to the ACAT-seq pipeline, eg. RIP-seq, CLIP-seq, PAR-CLIP, DNase-seq, FAIRE-seq, CUT&RUN sequencing, etc.
 <br/><br/>
 ### Routine Analysis
 #### Preprocessing
 - Quality check [_FastQC_].
-- Trim the adapters and low quality bases [_Trimmomatic_].
 
 #### Mapping
-- Align to reference genome [_STAR_] 
+- Align to reference genome [_Bowtie2_].
 
-#### Gene Expression Quantification
-- Generate genes-samples count matrix [_featureCounts_, _HTSeq (htseq-count)_]. 
+#### Duplicate Reads Removal
+- Remove duplicate reads[_Sambamba_].
 
-#### Differential Expressed Analysis
-- Applied differential expressed analysis [_DESeq2_, _edgeR_].
+#### Peak Calling
+- Call peaks [_MACS2_, _HMMRATAC_].
 
-#### Gene Set Enrichment Analysis 
-- Using _GSEA_ to do gene set enrichment analysis.
+#### Peak Annotation 
+- Annotate peaks [_ChIPseeker_].
+
+#### Differential Peak Analysis 
+- Apply differential peaks analysis [_DiffBind_].
 
 #### Pathway Analysis
 - Using web based tools to do pathway analysis [_EnrichR_, _DAVID_].
