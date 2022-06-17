@@ -39,23 +39,16 @@ ATAC-seq data are used to explore the chromatin accessibility, and ChIP-seq are 
 - Using _IPA_ (Ingenuity Pathway Analysis) to do pathway analysis.
 
 ### _Example_
-We are using a published RNA-seq dataset([GSE176203](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE176203)) as an example here. In this example, _sns/rna-star_ pipeline will be used to do QC, trimming, mapping and generating the raw count matrix. Then, _DESeq2_ will be used for the differential expressed analysis ,and _EnrichR_ will be used for pathway analysis.
+We will use an ATAC data to show the example of the basic analysis (we will provide some bed files and peaks results for reproducing results, but not fastq files). In this example, _sns/atac_ pipeline will be used to do QC, mapping and removing duplicate reads and peak calling. Then, _ChIPseeker_ will be used to annotate peaks, and _DiffBind_ will be used for the differential peaks analysis. _EnrichR_ can be used for pathway analysis.
 
-- Download the raw data (we use two condition for this tutorial (Naive and aOX40)).
-> Accession list: [SraAccList.txt](https://github.com/Ziyan-Lin/Analysis/blob/master/RNA-seq/rawdata/SraAccList.txt)
+- Run _sns/atac pipeline
 ```
-# we use sra toolkit to download the raw fastq files
-module load sratoolkit 
-cat SraAccList.txt | while read id; do prefetch $id; done
-ls SRR*/* | while read id; do fastq-dump --split-files --origfmt --gzip $id; done
-```
-- Run _sns/rna-star_ pipeline
-```
+#suppose we have our fastq files 
 module load git 
 git clone --depth 1 https://github.com/igordot/sns
 sns/generate-settings mm10 #specify reference genome 
 sns/gather-fastqs PATH-to-FastqFiles #specify the location of fastq files 
-sns/run rns-star
+sns/run atac
 ```
 Now, we have BAM files, Bigwig files and the raw count for each sample. The raw count files are stored under folder `quant-featureCounts`. 
 - Perform differential expressed analysis with _DESeq2_.
@@ -224,8 +217,12 @@ pheatmap(as.matrix(mat2) , color = cell_colors, border_color = NA, scale = "row"
 - So, now we already got the DEGs. It will be very straightforward to do the pathway analysis. We can just copy paste our interested gene list (eg. significant genes with adjusted p value < 0.1) to EnrichR and get the results.   
 
 <sub>For full tutorials, please check:
-- <sub>sns/rna-star: https://igordot.github.io/sns/routes/rna-star<br/>
-- <sub>DESeq2: http://bioconductor.org/packages/devel/bioc/vignettes/DESeq2/inst/doc/DESeq2.html<sub>
+- <sub>sns/atac (for ATAC-seq): https://igordot.github.io/sns/routes/atac.html<br/>
+- <sub>sns/chip (for ChIP-seq): https://igordot.github.io/sns/routes/chip.html<br/>
+- <sub>sns/chip-pairs-peaks (for ChIP-seq): https://igordot.github.io/sns/routes/chip-pairs-peaks.html<br/>
+- <sub>ChIPseeker: https://bioconductor.org/packages/release/bioc/vignettes/ChIPseeker/inst/doc/ChIPseeker.html<sub>
+- <sub>Diffbind: https://hbctraining.github.io/Intro-to-ChIPseq/lessons/08_diffbind_differential_peaks.html <sub>
+
 
 <br/><br/>
 ### Advanced Analysis
@@ -237,5 +234,5 @@ pheatmap(as.matrix(mat2) , color = cell_colors, border_color = NA, scale = "row"
 -	Sambamba: https://lomereiter.github.io/sambamba/ 
 -	MACS2: https://hbctraining.github.io/Intro-to-ChIPseq/lessons/05_peak_calling_macs.html 
 -	HMMRATAC: https://github.com/LiuLabUB/HMMRATAC
--	ChIPseeker: http://bioconductor.org/packages/release/bioc/vignettes/ChIPseeker/inst/doc/ChIPseeker.html#:~:text=ChIPseeker%20is%20an%20R%20package,and%20annotation%20are%20also%20supported. 
+-	ChIPseeker: https://bioconductor.org/packages/release/bioc/vignettes/ChIPseeker/inst/doc/ChIPseeker.html
 -	DiffBind: https://hbctraining.github.io/Intro-to-ChIPseq/lessons/08_diffbind_differential_peaks.html 
