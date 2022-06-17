@@ -39,7 +39,7 @@ ATAC-seq data are used to explore the chromatin accessibility, and ChIP-seq are 
 - Using _IPA_ (Ingenuity Pathway Analysis) to do pathway analysis.
 
 ### _Example_
-We will use an ATAC data to show the example of the basic analysis (we will provide some bed files and peaks results for reproducing results, but not fastq files). In this example, _sns/atac_ pipeline will be used to do QC, mapping and removing duplicate reads and peak calling. Then, _ChIPseeker_ will be used to annotate peaks, and _DiffBind_ will be used for the differential peaks analysis. _EnrichR_ can be used for pathway analysis.
+We will use an ATAC data to show the example of the basic analysis (we will provide some bam files and peaks results for reproducing results, but not fastq files). In this example, _sns/atac_ pipeline will be used to do QC, mapping and removing duplicate reads and peak calling. Then, _ChIPseeker_ will be used to annotate peaks, and _DiffBind_ will be used for the differential peaks analysis. _EnrichR_ can be used for pathway analysis.
 
 - Run _sns/atac pipeline
 ```
@@ -50,12 +50,19 @@ sns/generate-settings mm10 #specify reference genome
 sns/gather-fastqs PATH-to-FastqFiles #specify the location of fastq files 
 sns/run atac
 ```
-Now, we have BAM files, Bigwig files and the raw count for each sample. The raw count files are stored under folder `quant-featureCounts`. 
-- Perform differential expressed analysis with _DESeq2_.
-> raw counts: [rawcounts](https://github.com/Ziyan-Lin/Analysis/tree/master/RNA-seq/rawdata/rawcounts)<br/>
-> sample sheet: [sampleTable.csv](https://github.com/Ziyan-Lin/Analysis/blob/master/RNA-seq/rawdata/sampleTable.csv)<br/>
+Now, we have deduplicated BAM files, Bigwig files and the peaks (bed files) for each sample. We will use the peaks called by MACS2 in the example. They are stored under folder `MACS2`. 
+- Annotate peaks with _ChIPseeker_.
+> Peaks from MACS2(bed files): [peaks-bed]()<br/>
 ```
-#the input files for DESeq2 would be the raw count files and sample sheet. 
+#the input files for ChIPseeker would be the peak files(bed files) and sample sheet. 
+#/rawcounts
+
+- Perform differential expressed peaks with _DiffBind_.
+> Peaks from MACS2(bed files): [peaks-bed]()<br/>
+> Deduplicated BAM files: [BAM-DD]()<br/>
+> sample sheet: [sampleTable.csv]()<br/>
+```
+#the input files for DiffBind would be the deduplicated BAM files, peak files(bed files) and sample sheet. 
 #/rawcounts
 #11.counts.rev.txt  14.counts.rev.txt  2.counts.rev.txt  5.counts.rev.txt
 #12.counts.rev.txt  15.counts.rev.txt  3.counts.rev.txt
