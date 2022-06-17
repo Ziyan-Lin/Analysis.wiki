@@ -51,16 +51,19 @@ sns/gather-fastqs PATH-to-FastqFiles #specify the location of fastq files
 sns/run atac
 ```
 Now, we have deduplicated BAM files, Bigwig files and the peaks (bed files) for each sample. We will use the peaks called by MACS2 in the example. They are stored under folder `MACS2`. 
+
 - Annotate peaks with _ChIPseeker_.
 > Peaks from MACS2(bed files): [peaks-bed]()<br/>
 ```
 #the input files for ChIPseeker would be the peak files(bed files) and sample sheet. 
 #/rawcounts
+```
 
 - Perform differential expressed peaks with _DiffBind_.
 > Peaks from MACS2(bed files): [peaks-bed]()<br/>
 > Deduplicated BAM files: [BAM-DD]()<br/>
 > sample sheet: [sampleTable.csv]()<br/>
+
 ```
 #the input files for DiffBind would be the deduplicated BAM files, peak files(bed files) and sample sheet. 
 #/rawcounts
