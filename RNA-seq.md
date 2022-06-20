@@ -158,7 +158,10 @@ dplyr::select(gene,"Naive-1","Naive-2","Naive-3","Naive-4","Naive-5","aOX40-1","
 write.csv(res_tbl,paste0(group_name,".csv"))
 write.xlsx(res_tbl,paste0(group_name,".xlsx"))
 write.xlsx(subset(res_tbl,padj<0.05),paste0(group_name,"-q005.xlsx"))
+```
+> Results: [Results](https://github.com/Ziyan-Lin/Analysis/tree/master/RNA-seq/Results)<br/>
 
+```
 =================================
 #Volcano plot
 =================================
