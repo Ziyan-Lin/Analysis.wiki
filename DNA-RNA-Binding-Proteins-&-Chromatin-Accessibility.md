@@ -178,131 +178,124 @@ library(dplyr)
 =================================
 #input data
 =================================
-dbObj <- dba(sampleSheet = "samplesheet.csv") #creat DiffBind object 
+samples <- read.csv("samplesheet.csv")
+dbObj <- dba(sampleSheet = samples)
 
+=================================
+#generate affinity binding matrix
+=================================
+dbObj <- dba.count(dbObj, bUseSummarizeOverlaps=TRUE) #normalized counts
 
 =================================
 #PCA plot
 =================================
-vsd = varianceStabilizingTransformation(dds, blind = TRUE) #calculate VST
-pcaData <- plotPCA(vsd, intgroup=c("condition"), returnData=TRUE)
-percentVar <- round(100 * attr(pcaData, "percentVar"))
+png("PCA.png",width=5,height=5,unit="in",res=680)
+dba.plotPCA(dbObj,attributes=DBA_CONDITION, label=DBA_ID)
+dev.off()
 
-png("PCA.png",height=3,width=4,unit="in",res=680)
-ggplot(pcaData, aes(PC1, PC2, color=condition)) +
-  geom_point(size=3) +
-  geom_text(aes(label=name),vjust=0,nudge_y = 1,size=2.5)+
-  xlab(paste0("PC1: ",percentVar[1],"% variance")) +
-  ylab(paste0("PC2: ",percentVar[2],"% variance")) +
-  theme_classic()
+=================================
+#Correlation heatmap
+=================================
+png("Dist.png",width=6,height=6,unit="in",res=680)
+plot(dbObj,main="Correlation heatmap\nusing affinity (read count) data)")
 dev.off()
 ```
-<img src="https://github.com/Ziyan-Lin/Analysis/blob/master/RNA-seq/PCA.png" width="400" height="300">
+<img src="https://github.com/Ziyan-Lin/Analysis/blob/master/ATAC-seq/PCA.png" width="400" height="400"> <img src="https://github.com/Ziyan-Lin/Analysis/blob/master/ATAC-seq/Dist.png" width="400" height="400">
 
 ```
 =================================
-#Normalization
+#Establishing a contrast
 =================================
-norm_counts_table = counts(dds, normalized = TRUE) %>% round(2) %>% as_tibble(rownames = "gene")
+dbObj <- dba.contrast(dbObj, categories=DBA_CONDITION, minMembers = 2)
 
 =================================
-#Get DEGs
+#Performing the differential enrichment analysis
 =================================
-resultsNames(dds)
-group_name <- "aOX40_vs_Naive"
+dbObj <- dba.analyze(dbObj, method=DBA_ALL_METHODS)
 
-res_unshrunk <- results(dds, name=paste0("condition_",group_name),cooksCutoff = F)
-res <- lfcShrink(dds,res_unshrunk,coef=paste0("condition_",group_name),type = "ashr") ##get shirnk log fold change
-res = res[order(res$padj, res$pvalue, -res$baseMean), ]# sort results 
+=================================
+#Extracting results (output DESeq2 result)
+=================================
+res_deseq <- dba.report(dbObj, method=DBA_DESEQ2, contrast = 1, th=1,bCounts=T)
+out <- as.data.frame(res_deseq)
 
-#format the results 
-res_tbl = as_tibble(res, rownames = "gene") %>% dplyr::arrange(padj, pvalue, -baseMean)
-res_unshrunk_tbl = as_tibble(res_unshrunk, rownames = "gene")
-res_unshrunk_tbl = dplyr::select(res_unshrunk_tbl, gene, log2FCunshrunk = log2FoldChange)
-res_tbl = left_join(res_tbl, res_unshrunk_tbl, by = "gene")
+#formatted results
+#save normalized counts
+normcounts <- subset(out,select=c("seqnames","start","end", "width","strand" ,"WT1","WT2","WT3","KO1","KO2"))
+write.csv(normcounts,"NormCounts.csv",quote=F,row.names=F)
 
-res_sum <- full_join(norm_counts_table,res_tbl,by="gene") #add norm counts to the results 
+#Annotate peaks (use ChIPseeker)
+require(TxDb.Mmusculus.UCSC.mm10.knownGene)
+txdb <- TxDb.Mmusculus.UCSC.mm10.knownGene
 
-res_tbl =
-res_sum %>%
-dplyr::mutate(
-baseMean       = round(baseMean, 1),
-log2FC         = round(log2FoldChange, 2),
-log2FCunshrunk = round(log2FCunshrunk, 2),
-pvalue         = if_else(pvalue < 0.00001, pvalue, round(pvalue, 5)),
-padj           = if_else(padj < 0.00001, padj, round(padj, 5))
-) %>%
-dplyr::select(gene,"Naive-1","Naive-2","Naive-3","Naive-4","Naive-5","aOX40-1","aOX40-2","aOX40-3","aOX40-4","aOX40-5",baseMean, log2FC, log2FCunshrunk, pvalue, padj)
+peakfile <- out[,1:3]
+write.table(peakfile,"Peak.bed",sep="\t",quote=F,col.names=F,row.names=F)
+peakAnno <- annotatePeak("Peak.bed", tssRegion=c(-3000, 3000), TxDb=txdb,annoDb = "org.Mm.eg.db")
 
-#output files 
-write.csv(res_tbl,paste0(group_name,".csv"))
-write.xlsx(res_tbl,paste0(group_name,".xlsx"))
-write.xlsx(subset(res_tbl,padj<0.05),paste0(group_name,"-q005.xlsx"))
+out_Anno <- as.data.frame(as.GRanges(peakAnno))
+out_Anno$Peak <- paste0(out_Anno$seqnames,":",out_Anno$start-1,"-",out_Anno$end)
+rownames(out_Anno) <- out_Anno$Peak
 
+out$Peak <- paste0(out$seqnames,":",out$start,"-",out$end)
+rownames(out) <- out$Peak
+out_all <- merge(out,out_Anno,by=0)
+out_all$Peak <- out_all$Peak.x
+
+out_all$mean_WT <- 2^out_all$Conc_WT
+out_all$mean_KO <- 2^out_all$Conc_KO
+
+out_all$FC <- out_all$mean_WT/out_all$mean_KO
+out_all$Log2FC <- log2(out_all$FC)
+
+out_format <- out_all %>% select("Peak","mean_KO","mean_WT","FC","Log2FC","p.value","FDR","annotation","geneChr","geneStart","geneEnd","geneLength","geneStrand","geneId","transcriptId","distanceToTSS","ENSEMBL","SYMBOL","GENENAME")
+
+write.csv(out_format, file="WT_vs_KO_deseq2.csv", quote=F,row.names=F)
+write.xlsx(out_format, file="WT_vs_KO_deseq2.xlsx")
+
+diff.q01 <- subset(out_format,FDR<0.1)
+write.xlsx(diff.q01, file="WT_vs_KO_deseq2-q01.xlsx")
+```
+> Results: [Results](https://github.com/Ziyan-Lin/Analysis/tree/master/ATAC-seq/Results)<br/>
+
+```
 =================================
 #Volcano plot
 =================================
-res_tbl.plot <- res_tbl %>%
-mutate(color = ifelse(res_tbl$log2FC > 0 & res_tbl$padj < 0.05,
-                         yes = "Treated",
-                        no = ifelse(res_tbl$log2FC < 0 & res_tbl$padj <0.05,
-                                     yes = "Untreated",
-                                     no = "none")))
-dot.col = c("tomato","dodgerblue4","#636363")
-
-my.VPlot <- ggplot(res_tbl.plot , aes(x = log2FC, y = -log10(padj), text = gene)) +
-geom_point(aes(color = factor(color)),size = 1.75, alpha = 0.8, na.rm = TRUE) +# add gene points
-geom_text_repel(
-  data = head(res_tbl[order(res_tbl$padj),], 10),
-  aes(label = gene),
-  color = "black",
-  size = 4,
-  point.padding = 0.1
-) +
-theme_bw(base_size = 16) + # clean up theme
-theme(legend.position = "none") + # remove legend
-ggtitle(label = "Volcano Plot") +  # add title
-xlab("log2 (Fold Change)") + # x-axis label
-ylab("-log10 (adjusted p-value)") + # y-axis label
-geom_vline(xintercept = 0, colour = "black") + # add line at 0
-geom_hline(yintercept = 0, colour = "black") + # p(0.05) = 1.3
-theme(axis.text.x=element_text(size=12,color="black"),
-axis.text.y=element_text(size=8,color="black")) +
-scale_color_manual(values = c("Treated" = dot.col[1],
-                              "Untreated" = dot.col[2],
-                              "none" = dot.col[3]))
-
-png("VolcanoPlot.png",width = 5,height = 5,units = "in",res = 680)
-print(my.VPlot)
+png("Volcano.png",width =6, height =5, unit = "in", res =680)
+dba.plotVolcano(dbObj,method=DBA_DESEQ2,bUsePval=T)
 dev.off()
+
+=================================
+#MA plot
+=================================
+png("MA.png",width =6, height =6, unit = "in", res =680)
+dba.plotMA(dbObj,method=DBA_DESEQ2,bUsePval=T)
+dev.off()
+
 ```
-<img src="https://github.com/Ziyan-Lin/Analysis/blob/master/RNA-seq/VolcanoPlot.png" width="400" height="400">
+<img src="https://github.com/Ziyan-Lin/Analysis/blob/master/ATAC-seq/Volcano.png" width="500" height="400"> <img src="https://github.com/Ziyan-Lin/Analysis/blob/master/ATAC-seq/MA.png" width="400" height="400">
 
 ```
 =================================
-#Heatmap (top50 genes)
+#Heatmap (top50 peaks)
 =================================
-vsd = assay(varianceStabilizingTransformation(dds, blind = TRUE))
-mat = vsd
-samples_all = colnames(dds)
-
-#get top 50 genes 
+mat <- out_all
+rownames(mat) <- mat$Peak
 n_top = 50
-tbl <- res_tbl
-tbl_sub <- tbl[order(tbl$padj),] %>% head(n_top)
-row_subset <- tbl_sub$gene
-row_subset <- unique(row_subset)
-row_subset = intersect(row_subset, rownames(mat))
-col_subset  = samples_all
+tbl <- mat[order(mat$p.value),] %>% head(n_top)
+row_subset <- tbl$Peak
+col_subset <- c("KO1","KO2","WT1","WT2","WT3")
 
 mat2 = mat[row_subset, col_subset]
+
+#hmap <- colorRampPalette(c("red", "black", "green"))(n = 13)
+
 cell_colors = colorRampPalette(c("#043177", "#244B88", "#FAFAFA", "#C62E2E", "#BF0F0F"))(50)
 
-pheatmap(as.matrix(mat2) , color = cell_colors, border_color = NA, scale = "row", cluster_rows =T, cluster_cols = F, main = "Heatmap", fontsize_row = 6, fontsize_col = 12, show_rownames = T,filename = paste0("Heatmap-top",n_top,".png"), width =4,height = 6)
+library(pheatmap)
+pheatmap(as.matrix(mat2) , color = cell_colors, border_color = NA, scale = "row", cluster_rows =T, cluster_cols = F, main = "Heatmap", fontsize_row = 6, fontsize_col = 12, show_rownames = T,filename = paste0("Heatmap-top",n_top,".png"), width =4, height = 8)
 ```
-<img src="https://github.com/Ziyan-Lin/Analysis/blob/master/RNA-seq/Heatmap-top50.png" width="250" height="400">
-
-- So, now we already got the DEGs. It will be very straightforward to do the pathway analysis. We can just copy paste our interested gene list (eg. significant genes with adjusted p value < 0.1) to EnrichR and get the results.   
+<img src="https://github.com/Ziyan-Lin/Analysis/blob/master/ATAC-seq/Heatmap-top50.png" width="300" height="500"> 
 
 <sub>For full tutorials, please check:
 - <sub>sns/atac (for ATAC-seq): https://igordot.github.io/sns/routes/atac.html<br/>
