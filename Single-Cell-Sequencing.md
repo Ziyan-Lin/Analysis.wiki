@@ -40,6 +40,12 @@ The single cell sequencing data will be preprocessed by _Cell Ranger_. The bioin
 - Proportion Analysis 
 - Differential expressed Analysis/ GSEA/ Pathway Analysis 
 
+_Seurat_, _iCellR_ and _Signac_ (for scATAC) are some popular packages for single cell analysis. We will _Seurat_ as an example here.
+### _Example_
+We are using a published RNA-seq dataset([GSE176203](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE176203)) as an example here. In this example, _sns/rna-star_ pipeline will be used to do QC, trimming, mapping and generating the raw count matrix. Then, _DESeq2_ will be used for the differential expressed analysis ,and _EnrichR_ will be used for pathway analysis.
+
+
+
 <sub>For full tutorials, please check:
 - <sub>Seurat: https://satijalab.org/seurat/<br/>
 - <sub>iCellR: https://github.com/rezakj/iCellR<sub>
