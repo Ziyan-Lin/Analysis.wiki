@@ -10,8 +10,9 @@
   > [VCF Annotation ](#VCF-Annotation)<br/>
   > [**Example** ](#Example)<br/>
 * [Advanced Analysis ](#Advanced-Analysis)
-  > [Tumor Mutation Burden and Mutational Signatures ](#Tumor-Mutation-Burden-and-Mutational-Signatures)<br/>
-  
+  > [Tumor Mutation Burden ](#Tumor-Mutation-Burden)<br/>
+  > [Mutational Signatures ](#Mutational-Signatures)<br/>
+
 ***
 ### Input data type
 The main data types of DNA sequencing are WES (Whole Exome Sequencing) and WGS (Whole Genome Sequencing). WES pipeline is also available for Panel/ Targeting sequencing data.
@@ -21,7 +22,7 @@ The main data types of DNA sequencing are WES (Whole Exome Sequencing) and WGS (
 - Quality check [_FastQC_].
 - Trim the adapters and low quality bases [_Trimmomatic_].
 #### Mapping 
-- Align to reference genome [_BWA-MEM_] 
+- Align to reference genome [_BWA-MEM_]. 
 #### Duplicate Reads Removal 
 - Remove duplicate reads [_Sambamba_].
 #### Base Quality Realignment and Recalibration
@@ -33,7 +34,7 @@ The main data types of DNA sequencing are WES (Whole Exome Sequencing) and WGS (
   - Call point mutations and small insertions/deletions [_Mutect2_, _Strelka_].
   - Call copy number alterations [_Control-FREEC_].
 #### VCF Annotation 
-- Annotating VCF with different database [_ANNOVAR_]
+- Annotating VCF with different database [_ANNOVAR_].
 
 #### _Example_
 _sns/wes_, _sns/wes-pairs-snv_, _sns/wes-pairs-cnv_ pipelines can help us to detect variance of WES/WGS data. 
@@ -44,7 +45,10 @@ _sns/wes_, _sns/wes-pairs-snv_, _sns/wes-pairs-cnv_ pipelines can help us to det
 - <sub>sns/wes-pairs-cnv: https://igordot.github.io/sns/routes/wes-pairs-cnv.html<sub>
 <br/><br/>
 ### Advanced Analysis
-#### Tumor Mutation Burden and Mutational Signatures
+#### Tumor Mutation Burden
+- Measurement of mutations carried by tumor cells.
+#### Mutational Signatures
+- Distinctive patterns of somatic mutations hidden in cancer genomes[_deconstructSigs_].
 
 ***
 ## Ref
@@ -58,6 +62,8 @@ _sns/wes_, _sns/wes-pairs-snv_, _sns/wes-pairs-cnv_ pipelines can help us to det
 -	Strelka: https://github.com/Illumina/strelka 
 -	Control-FREEC: http://boevalab.inf.ethz.ch/FREEC/ 
 -	ANNOVAR: https://annovar.openbioinformatics.org/en/latest/
+-	deconstructSigs: https://github.com/raerose01/deconstructSigs
+
 
 
 
