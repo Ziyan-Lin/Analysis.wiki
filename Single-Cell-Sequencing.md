@@ -5,17 +5,12 @@
   > [scATAC-seq ](#scATAC-seq)<br/>
   > [CITE-seq ](#CITE-seq)<br/>
 * [Routine Analysis ](#Routine-Analysis)
-  > [Preprocessing ](#Preprocessing)<br/>
-  > [Mapping ](#Mapping)<br/>
-  > [Gene Expression Quantification ](#Gene-Expression-Quantification)<br/>
-  > [Differential Expressed Analysis ](#Differential-Expressed-Analysis)<br/>
-  > [Gene Set Enrichment Analysis ](#Gene-Set-Enrichment-Analysis)<br/>
-  > [Pathway Analysis ](#Pathway-Analysis)<br/>
+  > [Main Steps ](#Main-Steps)<br/>
   > [**Example** ](#Example)<br/>
 * [Advanced Analysis ](#Advanced-Analysis)
-  > [Alternative Splicing Analysis ](#Alternative-Splicing-Analysis)<br/>
-  > [Variant Calling ](#Variant-Calling)<br/>
-  > [Impute Gene Expression Profiles ](#Impute-Gene-Expression-Profiles)<br/>
+  > [Pseudotime Analysis ](#Pseudotime-Analysis)<br/>
+  > [RNA Velocity ](#RNA-Velocity)<br/>
+  > [Cell-Cell Communication ](#Cell-Cell-Communication)<br/>
 
 ***
 ### Input Data Type 
@@ -35,20 +30,37 @@ The single cell sequencing data will be preprocessed by _Cell Ranger_. The bioin
 
 <br/><br/>
 ### Routine Analysis
-
+#### Main Steps
+- QC/ Filtering
+- Normalization 
+- (Batch Alignment)
+- Dimensional Reduction (PCA, UMAP/ tSNE/ KNetL)
+- Clustering 
+- Cell Type Annotation 
+- Proportion Analysis 
+- Differential expressed Analysis/ GSEA/ Pathway Analysis 
 
 <sub>For full tutorials, please check:
-- <sub>sns/rna-star: https://igordot.github.io/sns/routes/rna-star<br/>
-- <sub>DESeq2: http://bioconductor.org/packages/devel/bioc/vignettes/DESeq2/inst/doc/DESeq2.html<sub>
+- <sub>Seurat: https://satijalab.org/seurat/<br/>
+- <sub>iCellR: https://github.com/rezakj/iCellR<sub>
+- <sub>Signac: https://satijalab.org/signac/<sub>
+
 
 <br/><br/>
 ### Advanced Analysis
+#### Pseudotime Analysis 
+- Build single-cell trajectories with the software that introduced pseudotime [_Monocle_].
+#### RNA Velocity 
+- Estimate RNA velocity [_Velocyto_, _scVelo_].
+#### Cell-Cell Communication 
+- Predict enriched cellular interactions between two cell types from single-cell data [_CellPhoneDB_].
 
 ***
 ## Ref
 -	Cell Ranger: https://github.com/10XGenomics/cellranger 
 -	Seurat: https://satijalab.org/seurat/ 
 -	iCellR: https://github.com/rezakj/iCellR 
+-	Signac: https://satijalab.org/signac/ 
 -	Monocle: http://cole-trapnell-lab.github.io/monocle-release/ 
 -	Velocyto: http://velocyto.org/  
 -	scVelo: https://scvelo.readthedocs.io/ 
