@@ -273,7 +273,7 @@ dba.plotMA(dbObj,method=DBA_DESEQ2,bUsePval=T)
 dev.off()
 
 ```
-<img src="https://github.com/Ziyan-Lin/Analysis/blob/master/ATAC-seq/Volcano.png" width="500" height="400"> <img src="https://github.com/Ziyan-Lin/Analysis/blob/master/ATAC-seq/MA.png" width="400" height="400">
+<img src="https://github.com/Ziyan-Lin/Analysis/blob/master/ATAC-seq/Volcano.png" width="400" height="300"> <img src="https://github.com/Ziyan-Lin/Analysis/blob/master/ATAC-seq/MA.png" width="300" height="300">
 
 ```
 =================================
