@@ -1,8 +1,10 @@
 ## Metagenomic Sequencing
 * [Input Data Type ](#Input-Data-Type)
-  > 16S/18S/ITS rRNA Gene Sequencing
-  > Shotgun Metagenomic Sequencing
+  > [16S/18S/ITS rRNA Gene Sequencing ](#16S/18S/ITS-rRNA-Gene-Sequencing)<br/>
+  > [Shotgun Metagenomic Sequencing ](#Shotgun-Metagenomic-Sequencing)<br/>
 
+
+#### 16S/18S/ITS-rRNA-Gene-Sequencing
 
 * [Routine Analysis ](#Routine-Analysis)
   > [Preprocessing ](#Preprocessing)<br/>
